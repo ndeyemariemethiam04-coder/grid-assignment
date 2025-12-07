@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Grid</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Reset and Base Styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; line-height: 1.6; background: #f5f6fa; }
+        
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            min-height: 100vh;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        /* Header */
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .main-nav ul {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            margin-top: 1rem;
+        }
+        
+        .main-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        
+        .main-nav a:hover, .main-nav a.active {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Product Grid */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem 0;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+        
+        .product-content {
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        .product-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .product-title {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+        
+        .product-price {
+            font-weight: bold;
+            color: #3498db;
+            margin: 0.5rem 0;
+        }
+        
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 0.6rem;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        /* Loading and Error States */
+        .loading, .error-message {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .error-message { color: #e74c3c; }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 1.5rem;
+            background: #2c3e50;
+            color: white;
+            margin-top: 2rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-shopping-bag"></i> Product Grid</h1>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="#" class="active">Home</a></li>
+                    <li><a href="#">About</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main class="content">
+            <div class="product-grid" id="productGrid">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i> Loading products...
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2025 Product Grid</p>
+        </footer>
+    </div>
+
+    <script>
+        // Fetch and display products
+        document.addEventListener('DOMContentLoaded', async () => {
+            const productGrid = document.getElementById('productGrid');
+            
+            try {
+                // Show loading state
+                productGrid.innerHTML = '<div class="loading">Loading products...</div>';
+                
+                // Fetch products from JSONPlaceholder API
+                const response = await fetch('https://jsonplaceholder.typicode.com/photos?_limit=9');
+                if (!response.ok) throw new Error('Failed to fetch products');
+                
+                const products = await response.json();
+                
+                // Clear loading state
+                productGrid.innerHTML = '';
+                
+                // Create product cards
+                products.forEach((product, index) => {
+                    const productElement = document.createElement('div');
+                    productElement.className = 'product-card';
+                    const descriptions = [
+                        'Premium sound quality with noise cancellation',
+                        'Comfortable design for long working hours',
+                        'Crystal clear 4K resolution display',
+                        'Portable speaker with 20-hour battery life',
+                        'Responsive keys with RGB backlighting',
+                        'Tracks steps, heart rate, and sleep patterns',
+                        'Adjustable stand for better ergonomics',
+                        'True wireless earbuds with deep bass',
+                        'Sturdy stand for phones and tablets'
+                    ];
+                    
+                    productElement.innerHTML = `
+                        <img src="${product.thumbnailUrl}" alt="${formatProductTitle(product.title, index)}" class="product-image">
+                        <div class="product-content">
+                            <h3 class="product-title">${formatProductTitle(product.title, index)}</h3>
+                            <div class="product-price">$${(Math.random() * 100 + 10).toFixed(2)}</div>
+                            <p class="product-description">${descriptions[index % descriptions.length]}</p>
+                            <button class="btn" onclick="addToCart(${product.id}, this)">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                        </div>
+                    `;
+                    
+                    // Add click event to show product details
+                    productElement.addEventListener('click', () => {
+                        alert(`Product: ${formatProductTitle(product.title, index)}\nPrice: $${(Math.random() * 100 + 10).toFixed(2)}`);
+                    });
+                    
+                    productGrid.appendChild(productElement);
+                });
+                
+            } catch (error) {
+                console.error('Error:', error);
+                productGrid.innerHTML = `
+                    <div class="error-message">
+                        Failed to load products. Please try again later.
+                        <button onclick="window.location.reload()" class="btn" style="margin-top: 1rem;">
+                            Retry
+                        </button>
+                    </div>
+                `;
+            }
+        });
+        
+        // English product titles
+        const productTitles = [
+            'Premium Wireless Headphones',
+            'Ergonomic Office Chair',
+            'Smart LED TV 55\"',
+            'Wireless Bluetooth Speaker',
+            'Mechanical Gaming Keyboard',
+            'Fitness Tracker Watch',
+            'Portable Laptop Stand',
+            'Noise Cancelling Earbuds',
+            'Adjustable Phone Stand'
+        ];
+        
+        // Format product title to be more readable
+        function formatProductTitle(_, index) {
+            // Return a proper English title from our array
+            return productTitles[index % productTitles.length];
+        }
+
+        // Add to cart function with visual feedback
+        function addToCart(productId, button) {
+            const originalText = button.innerHTML;
+            
+            // Visual feedback
+            button.innerHTML = '<i class="fas fa-check"></i> Added to Cart';
+            button.style.backgroundColor = '#27ae60';
+            
+            // Show notification
+            showNotification('Product added to cart!');
+            
+            // Reset button after 2 seconds
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.style.backgroundColor = '#3498db';
+            }, 2000);
+        }
+        
+        // Show notification function
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle"></i>
+                <span>${message}</span>
+            `;
+            
+            // Add styles if not already added
+            if (!document.getElementById('notification-style')) {
+                const style = document.createElement('style');
+                style.id = 'notification-style';
+                style.textContent = `
+                    .notification {
+                        position: fixed;
+                        bottom: 20px;
+                        right: 20px;
+                        background: #27ae60;
+                        color: white;
+                        padding: 12px 20px;
+                        border-radius: 4px;
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+                        transform: translateY(100px);
+                        opacity: 0;
+                        transition: all 0.3s ease;
+                        z-index: 1000;
+                    }
+                    .notification.show {
+                        transform: translateY(0);
+                        opacity: 1;
+                    }
+                    .notification i {
+                        font-size: 1.2em;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+            
+            document.body.appendChild(notification);
+            
+            // Trigger animation
+            setTimeout(() => notification.classList.add('show'), 10);
+            
+            // Remove notification after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
